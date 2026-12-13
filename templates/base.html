@@ -1,0 +1,69 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}TheFinSkool — Trading Video Lessons{% endblock %}</title>
+  <link rel="icon" type="image/png" href="{% static 'img/favicon.png' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              teal: '#0E7770',
+              'teal-mid': '#138D85',
+              'teal-deep': '#0A5C56',
+              lime: '#B4F03D',
+              ink: '#0F172A',
+              muted: '#475569',
+            }
+          },
+          fontFamily: {
+            head: ['Sora', 'system-ui', 'sans-serif'],
+            body: ['Source Sans 3', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-900 font-body min-h-screen flex flex-col">
+  {% block header %}
+    {% include "partials/_header.html" %}
+  {% endblock %}
+
+  <main class="flex-1">
+    {% if messages %}
+      <div class="max-w-6xl mx-auto px-5 pt-4 space-y-2">
+        {% for message in messages %}
+          <div class="rounded-xl px-4 py-3 text-sm font-medium bg-white border border-slate-200 shadow-sm text-slate-800">
+            {{ message }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  {% block footer %}
+    {% include "partials/_footer.html" %}
+  {% endblock %}
+
+  <div id="scrim" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] z-40"></div>
+  {% include "partials/_cart_drawer.html" %}
+  {% include "partials/_auth_modal.html" %}
+  {% include "partials/_player_modal.html" %}
+
+  <div id="toast" role="status" class="hidden fixed left-1/2 bottom-6 -translate-x-1/2 bg-slate-900 text-white px-5 py-2.5 rounded-full text-sm font-semibold shadow-lg z-50"></div>
+
+  <script src="{% static 'js/charts.js' %}"></script>
+  <script src="{% static 'js/app.js' %}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

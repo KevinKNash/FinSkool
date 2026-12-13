@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}TheFinSkool — Every Trading Lesson Costs $1{% endblock %}
+
+{% block content %}
+  <!-- Vibrant Teal Hero Strip -->
+  <section id="top" class="bg-gradient-to-br from-brand-teal via-brand-teal-mid to-brand-teal-deep text-white py-10 md:py-12">
+    <div class="max-w-6xl mx-auto px-5 flex flex-wrap items-center justify-between gap-8">
+      <div class="max-w-xl">
+        <span class="inline-block text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-brand-lime text-slate-900 mb-4">
+          Online Trading School &middot; No Subscription
+        </span>
+        <h1 class="font-head text-3xl sm:text-5xl font-extrabold leading-[1.1] tracking-tight">
+          Every trading lesson costs
+          <em class="not-italic bg-brand-lime text-slate-900 px-2.5 py-0.5 rounded-xl inline-block">$1</em>
+        </h1>
+        <p class="mt-4 text-lg text-teal-50 leading-relaxed max-w-lg">
+          15 to 20 minute pre-recorded videos on markets, charts and risk. Buy only what you need. Watch anytime.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-3 gap-3 w-full md:w-auto md:min-w-[380px]">
+        <div class="bg-white text-slate-900 rounded-2xl px-4 py-4 text-center shadow-md">
+          <b class="block font-head text-2xl sm:text-3xl font-extrabold text-brand-teal">{{ total_lessons }}</b>
+          <span class="text-xs sm:text-sm font-medium text-slate-500">lessons</span>
+        </div>
+        <div class="bg-white text-slate-900 rounded-2xl px-4 py-4 text-center shadow-md">
+          <b class="block font-head text-2xl sm:text-3xl font-extrabold text-brand-teal">{{ total_courses }}</b>
+          <span class="text-xs sm:text-sm font-medium text-slate-500">courses</span>
+        </div>
+        <div class="bg-white text-slate-900 rounded-2xl px-4 py-4 text-center shadow-md border-2 border-brand-lime">
+          <b class="block font-head text-2xl sm:text-3xl font-extrabold text-slate-900">$1</b>
+          <span class="text-xs sm:text-sm font-medium text-slate-500">per video</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Education Disclaimer -->
+  <div class="bg-white border-b border-slate-200 py-2.5">
+    <div class="max-w-6xl mx-auto px-5 text-sm text-slate-600">
+      <strong class="text-slate-900">Education only.</strong>
+      Trading carries a high risk of loss. Nothing here is investment advice or a promise of profit.
+    </div>
+  </div>
+
+  <!-- Marketplace Catalog -->
+  <section id="courses" class="max-w-6xl mx-auto px-5 py-8">
+    <div class="sm:hidden mb-4">
+      <input
+        type="search"
+        value="{{ search_query|default:'' }}"
+        placeholder="Search lessons..."
+        aria-label="Search lessons mobile"
+        oninput="var d=document.getElementById('catalogSearch'); if(d){d.value=this.value; d.dispatchEvent(new Event('input'));}"
+        class="w-full px-4 py-2.5 rounded-full bg-white border border-slate-300 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-brand-teal"
+      >
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-7 items-start">
+      <div id="courseRailContainer">
+        {% include "catalog/partials/_course_rail.html" %}
+      </div>
+
+      <div id="lessonGridContainer">
+        {% include "catalog/partials/_lesson_grid.html" %}
+      </div>
+    </div>
+  </section>
+
+  <!-- My Library Preview -->
+  <section id="library" class="max-w-6xl mx-auto px-5 pb-10">
+    <div class="flex items-center justify-between gap-3 mb-4">
+      <h2 class="font-head text-2xl font-extrabold text-slate-900">My library</h2>
+      {% if request.user.is_authenticated %}
+        <div class="flex items-center gap-3 text-sm font-bold">
+          <a href="{% url 'accounts:dashboard' %}" class="text-slate-600 hover:text-brand-teal">Dashboard</a>
+          <a href="{% url 'library:my_library' %}" class="text-brand-teal hover:underline">View full library &rarr;</a>
+        </div>
+      {% endif %}
+    </div>
+    <div id="homeLibraryList">
+      {% if owned_lessons %}
+        <div class="space-y-3">
+          {% for lesson in owned_lessons %}
+            <div class="flex flex-wrap items-center justify-between gap-4 bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+              <div class="flex items-center gap-3.5">
+                <div class="w-20 h-11 rounded-lg overflow-hidden bg-brand-teal shrink-0 relative">
+                  {% if lesson.thumbnail %}
+                    <img src="{{ lesson.thumbnail.url }}" alt="{{ lesson.title }}" class="w-full h-full object-cover">
+                  {% else %}
+                    <div
+                      class="absolute inset-0"
+                      data-chart-seed="{{ lesson.chart_seed }}"
+                      data-chart-kind="{{ lesson.chart_kind }}"
+                      data-chart-w="160"
+                      data-chart-h="90"
+                    ></div>
+                  {% endif %}
+                </div>
+                <div>
+                  <p class="font-head font-bold text-slate-900 text-sm sm:text-base">{{ lesson.title }}</p>
+                  <p class="text-xs text-slate-500">{{ lesson.course.name }} &middot; {{ lesson.duration_minutes }} min</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                data-watch-lesson="{{ lesson.id }}"
+                class="rounded-full bg-brand-teal hover:bg-brand-teal-deep text-white font-bold text-sm px-5 py-2 transition"
+              >
+                Watch
+              </button>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="bg-white border border-dashed border-slate-300 rounded-2xl p-8 text-center text-slate-500 text-sm">
+          Nothing here yet. Buy a lesson for $1 and it will show up here.
+        </div>
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}
+
+{% block scripts %}
+  <script>
+    window.FINSKOOL_INITIAL_COURSE = "{{ course_slug|escapejs }}";
+  </script>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% load static %}
+<div
+  id="loginModal"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="lmTitle"
+  class="hidden fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(440px,calc(100%-32px))] max-h-[calc(100%-32px)] overflow-y-auto bg-white z-50 rounded-2xl border border-slate-200 shadow-2xl p-6"
+>
+  <img src="{% static 'img/logo-teal.png' %}" alt="TheFinSkool" class="h-6 w-auto mb-3">
+  <h2 id="lmTitle" class="font-head text-2xl font-bold text-slate-900">Welcome back</h2>
+  <p class="text-sm text-slate-500 mt-1">Access your purchased trading lessons anytime.</p>
+
+  <div class="flex gap-1.5 mt-4 bg-slate-100 p-1 rounded-xl" role="group" aria-label="Login or sign up">
+    <button type="button" id="tabIn" aria-pressed="true" class="flex-1 py-2 rounded-lg text-sm font-semibold bg-brand-teal text-white transition">
+      Log in
+    </button>
+    <button type="button" id="tabUp" aria-pressed="false" class="flex-1 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
+      Create account
+    </button>
+  </div>
+
+  <form
+    id="authForm"
+    data-login-url="{% url 'accounts:login' %}"
+    data-register-url="{% url 'accounts:register' %}"
+    class="mt-4 space-y-3.5"
+    novalidate
+  >
+    {% csrf_token %}
+    <div id="nameRow" class="hidden">
+      <label for="aName" class="block text-sm font-semibold text-slate-700 mb-1">Full name</label>
+      <input
+        id="aName"
+        type="text"
+        autocomplete="name"
+        placeholder="Jane Trader"
+        class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-teal"
+      >
+    </div>
+    <div>
+      <label for="aEmail" class="block text-sm font-semibold text-slate-700 mb-1">Email</label>
+      <input
+        id="aEmail"
+        type="email"
+        autocomplete="email"
+        placeholder="you@example.com"
+        class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-teal"
+      >
+    </div>
+    <div>
+      <label for="aPass" class="block text-sm font-semibold text-slate-700 mb-1">Password</label>
+      <input
+        id="aPass"
+        type="password"
+        autocomplete="current-password"
+        placeholder="At least 8 characters"
+        class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-teal"
+      >
+    </div>
+    <div id="aErr" role="alert" class="text-sm font-semibold text-red-600 min-h-[1.25rem]"></div>
+    <button id="authSubmitBtn" type="submit" class="w-full rounded-full bg-brand-teal hover:bg-brand-teal-deep text-white font-bold py-3 transition">
+      Log in
+    </button>
+    <button id="authCancelBtn" type="button" class="w-full rounded-full border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold py-2.5 transition">
+      Cancel
+    </button>
+  </form>
+</div>

@@ -1,0 +1,185 @@
+/* TheFinSkool Teal & Lime Admin Theme matching the storefront */
+
+html[data-theme="light"],
+:root {
+  --primary: #0f766e;
+  --secondary: #115e59;
+  --accent: #b4f03d;
+  --primary-fg: #ffffff;
+
+  --body-fg: #0f172a;
+  --body-bg: #f8fafc;
+  --body-quiet-color: #475569;
+  --body-medium-color: #334155;
+  --body-loud-color: #0f172a;
+
+  --header-color: #ffffff;
+  --header-branding-color: #ffffff;
+  --header-bg: #0f766e;
+  --header-link-color: #ffffff;
+
+  --breadcrumbs-fg: #ccfbf1;
+  --breadcrumbs-link-fg: #ffffff;
+  --breadcrumbs-bg: #115e59;
+
+  --link-fg: #0f766e;
+  --link-hover-color: #115e59;
+  --link-selected-fg: #0f766e;
+
+  --hairline-color: #e2e8f0;
+  --border-color: #cbd5e1;
+
+  --darkened-bg: #f1f5f9;
+  --selected-bg: #ccfbf1;
+  --selected-row: #f0fdfa;
+
+  --button-fg: #ffffff;
+  --button-bg: #0f766e;
+  --button-hover-bg: #115e59;
+  --default-button-bg: #0f766e;
+  --default-button-hover-bg: #115e59;
+
+  --object-tools-fg: #ffffff;
+  --object-tools-bg: #0f766e;
+  --object-tools-hover-bg: #115e59;
+
+  --font-family-primary: 'Source Sans 3', system-ui, -apple-system, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  html[data-theme="auto"] {
+    --primary: #134e4a;
+    --secondary: #0f766e;
+    --breadcrumbs-bg: #115e59;
+    --link-fg: #5eead4;
+    --link-hover-color: #99f6e4;
+    --link-selected-fg: #2dd4bf;
+    --selected-row: #042f2e;
+    --button-bg: #0d9488;
+    --button-hover-bg: #0f766e;
+    --default-button-bg: #0d9488;
+    --default-button-hover-bg: #0f766e;
+  }
+}
+
+html[data-theme="dark"] {
+  --primary: #134e4a;
+  --secondary: #0f766e;
+  --breadcrumbs-bg: #115e59;
+  --link-fg: #5eead4;
+  --link-hover-color: #99f6e4;
+  --link-selected-fg: #2dd4bf;
+  --selected-row: #042f2e;
+  --button-bg: #0d9488;
+  --button-hover-bg: #0f766e;
+  --default-button-bg: #0d9488;
+  --default-button-hover-bg: #0f766e;
+}
+
+/* Header & Brand Pill */
+#header {
+  background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+#site-name {
+  font-family: 'Sora', system-ui, sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+#site-name a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #ffffff;
+}
+
+.finskool-admin-badge {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  background: #b4f03d;
+  color: #0f172a;
+  font-family: 'Sora', system-ui, sans-serif;
+  font-weight: 800;
+  font-size: 14px;
+}
+
+.finskool-store-link {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 9999px;
+  background: #b4f03d;
+  color: #0f172a !important;
+  font-weight: 700;
+  font-size: 12px;
+  margin-right: 12px;
+  text-decoration: none !important;
+}
+
+.finskool-store-link:hover {
+  filter: brightness(0.95);
+}
+
+/* Headings, Cards & Rounded Controls */
+h1, h2, h3, .module caption, .inline-group h2 {
+  font-family: 'Sora', system-ui, sans-serif;
+}
+
+.module,
+#changelist-filter,
+.submit-row,
+.login #container {
+  border-radius: 14px;
+  overflow: hidden;
+  border-color: var(--hairline-color);
+}
+
+.module caption,
+.module h2,
+.inline-group h2 {
+  background: var(--primary);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.button,
+input[type="submit"],
+input[type="button"],
+.submit-row input,
+a.button,
+.object-tools a {
+  border-radius: 9999px !important;
+  font-weight: 700;
+}
+
+.button.default,
+input[type="submit"].default,
+.submit-row input.default {
+  background: #0f766e;
+}
+
+.button.default:hover,
+input[type="submit"].default:hover,
+.submit-row input.default:hover {
+  background: #115e59;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: #0f766e !important;
+  outline: none;
+}
+
+/* Login Screen Polish */
+body.login {
+  background: #f8fafc;
+}
+
+.login #header {
+  border-radius: 14px 14px 0 0;
+}

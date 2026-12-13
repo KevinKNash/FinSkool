@@ -1,0 +1,68 @@
+# Docker Compose configuration for TheFinSkool (Django + Gunicorn + PostgreSQL)
+# Quick start:
+#   1. Copy .env.example to .env and update your secrets
+#   2. Run: docker compose up --build
+
+services:
+  # ----------------------------------------------------------------------------
+  # PostgreSQL Database Service
+  # ----------------------------------------------------------------------------
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-finskool}
+      POSTGRES_USER: ${POSTGRES_USER:-finskool}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-finskool_dev_password}
+    volumes:
+      # Persist database data across container restarts and rebuilds
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      # Wait until PostgreSQL is accepting connections before starting Django
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-finskool} -d ${POSTGRES_DB:-finskool}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ----------------------------------------------------------------------------
+  # Django Web Application Service (Gunicorn + WhiteNoise)
+  # ----------------------------------------------------------------------------
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      # Map host port 8000 -> container port 8000
+      - "8000:8000"
+    env_file:
+      # Optional .env file (copy .env.example to .env to customize secrets)
+      - path: .env
+        required: false
+    environment:
+      # Fallback defaults if .env has not been created yet
+      DJANGO_DEBUG: ${DJANGO_DEBUG:-False}
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-change-this-secret-key-in-production}
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1}
+      DJANGO_CSRF_TRUSTED_ORIGINS: ${DJANGO_CSRF_TRUSTED_ORIGINS:-http://localhost:8000}
+      DJANGO_SECURE_COOKIES: ${DJANGO_SECURE_COOKIES:-False}
+      POSTGRES_DB: ${POSTGRES_DB:-finskool}
+      POSTGRES_USER: ${POSTGRES_USER:-finskool}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-finskool_dev_password}
+      # Connect Django to the "db" service defined above
+      POSTGRES_HOST: ${POSTGRES_HOST:-db}
+      POSTGRES_PORT: ${POSTGRES_PORT:-5432}
+    volumes:
+      # Persist uploaded lecture videos and custom thumbnails outside the container
+      - media_data:/app/media
+    depends_on:
+      db:
+        condition: service_healthy
+    command: >
+      sh -c "python manage.py migrate --noinput &&
+             python manage.py seed_catalog &&
+             gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 3 --timeout 60"
+
+volumes:
+  postgres_data:
+  media_data:

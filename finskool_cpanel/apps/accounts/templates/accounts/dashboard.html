@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard — TheFinSkool{% endblock %}
+
+{% block content %}
+<section class="bg-gradient-to-r from-brand-teal to-brand-teal-mid text-white py-9">
+  <div class="max-w-6xl mx-auto px-5 flex flex-wrap items-center justify-between gap-6">
+    <div>
+      <span class="inline-block text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-brand-lime text-slate-900 mb-3">
+        Student Dashboard
+      </span>
+      <h1 class="font-head text-3xl font-extrabold">Welcome back, {{ request.user.display_name }}</h1>
+      <p class="text-sm text-teal-100 mt-1">{{ request.user.email }}</p>
+    </div>
+
+    <div class="flex flex-wrap gap-3">
+      <a href="{% url 'library:my_library' %}" class="rounded-full bg-white text-brand-teal hover:bg-teal-50 font-bold text-sm px-5 py-2.5 transition">
+        Open My Library
+      </a>
+      <a href="{% url 'catalog:home' %}" class="rounded-full bg-brand-lime hover:brightness-95 text-slate-900 font-bold text-sm px-5 py-2.5 transition">
+        Browse $1 Lessons
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="max-w-6xl mx-auto px-5 py-8 space-y-8">
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+    <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+      <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Owned Lessons</span>
+      <b class="block font-head text-3xl font-extrabold text-brand-teal mt-1">{{ owned_count }}</b>
+    </div>
+    <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+      <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Completed</span>
+      <b class="block font-head text-3xl font-extrabold text-emerald-600 mt-1">{{ completed_count }}</b>
+    </div>
+    <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+      <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Course Minutes</span>
+      <b class="block font-head text-3xl font-extrabold text-slate-900 mt-1">{{ total_minutes_owned }}m</b>
+    </div>
+    <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+      <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Watched</span>
+      <b class="block font-head text-3xl font-extrabold text-slate-900 mt-1">{{ total_watched_minutes }}m</b>
+    </div>
+  </div>
+
+  <div>
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="font-head text-xl font-extrabold text-slate-900">Continue Watching</h2>
+      <a href="{% url 'library:my_library' %}" class="text-sm font-bold text-brand-teal hover:underline">View all</a>
+    </div>
+
+    {% if continue_items %}
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {% for item in continue_items %}
+          <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-brand-teal block truncate">
+                {{ item.lesson.course.name }}
+              </span>
+              <p class="font-head font-bold text-sm text-slate-900 truncate">{{ item.lesson.title }}</p>
+              <span class="text-xs text-slate-500">
+                {{ item.lesson.duration_minutes }} min
+                {% if item.watched_seconds > 0 %}&middot; {{ item.watched_seconds }}s watched{% endif %}
+              </span>
+            </div>
+            <button
+              type="button"
+              data-watch-lesson="{{ item.lesson.id }}"
+              class="rounded-full bg-brand-teal hover:bg-brand-teal-deep text-white font-bold text-xs px-4 py-2 shrink-0 transition"
+            >
+              Watch
+            </button>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="bg-white border border-dashed border-slate-300 rounded-2xl p-8 text-center text-sm text-slate-500">
+        No lessons queued yet. Buy a $1 lesson from the catalog to start learning.
+      </div>
+    {% endif %}
+  </div>
+
+  <div>
+    <h2 class="font-head text-xl font-extrabold text-slate-900 mb-4">Recent Orders</h2>
+    {% if recent_orders %}
+      <div class="bg-white border border-slate-200 rounded-2xl divide-y divide-slate-100 overflow-hidden shadow-sm">
+        {% for order in recent_orders %}
+          <div class="px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p class="font-head font-bold text-sm text-slate-900">{{ order.order_number }}</p>
+              <p class="text-xs text-slate-500">
+                {{ order.created_at|date:"M d, Y H:i" }} &middot; {{ order.items.count }} lesson{{ order.items.count|pluralize }}
+              </p>
+            </div>
+            <div class="flex items-center gap-4">
+              <span class="font-head font-bold text-sm text-brand-teal">${{ order.total_usd|floatformat:2 }}</span>
+              <a href="{% url 'orders:receipt' order.order_number %}" class="rounded-full border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-xs px-4 py-1.5 transition">
+                Receipt
+              </a>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="bg-white border border-dashed border-slate-300 rounded-2xl p-8 text-center text-sm text-slate-500">
+        You haven't placed any orders yet.
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

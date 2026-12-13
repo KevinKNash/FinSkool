@@ -1,0 +1,31 @@
+# Python virtual environments & bytecode
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local SQLite database & environment secrets
+db.sqlite3
+.env
+
+# Generated static & user-uploaded media (collectstatic runs inside Dockerfile)
+staticfiles/
+media/
+
+# Version control, editor files & OS artifacts
+.git/
+.gitignore
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Deployment archives & design reference files not needed in the image
+*.zip
+*.log
+TheFinSkool.html
+Landing Page Design Tips for High Conversions.jpeg
+CPANEL_DEPLOY.md
+plan.md

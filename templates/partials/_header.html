@@ -1,0 +1,80 @@
+{% load static %}
+<header class="sticky top-0 z-30 bg-brand-teal text-white border-b border-white/15 shadow-sm">
+  <div class="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between gap-4">
+    <a href="{% url 'catalog:home' %}" class="flex items-center shrink-0" aria-label="TheFinSkool home">
+      <img src="{% static 'img/logo-white.png' %}" alt="TheFinSkool" class="h-7 sm:h-8 w-auto">
+    </a>
+
+    <div class="flex-1 max-w-lg hidden sm:block">
+      <input
+        id="catalogSearch"
+        type="search"
+        value="{{ search_query|default:'' }}"
+        placeholder="Search lessons, e.g. stop loss, RSI, options"
+        aria-label="Search lessons"
+        class="w-full px-4 py-2 rounded-full bg-white/15 text-white placeholder-teal-100/80 border border-white/20 focus:bg-white focus:text-slate-900 focus:placeholder-slate-400 focus:outline-none transition text-sm"
+      >
+    </div>
+
+    <div class="flex items-center gap-2.5 shrink-0">
+      <button
+        id="cartBtn"
+        type="button"
+        class="inline-flex items-center gap-2 rounded-full border border-white/40 bg-white/10 hover:bg-white/20 text-white px-4 py-2 text-sm font-semibold transition"
+      >
+        <span>Cart</span>
+        <span id="cartCountBadge" class="bg-brand-lime text-slate-900 rounded-full min-w-[22px] h-[22px] px-1.5 inline-grid place-items-center text-xs font-extrabold">
+          {{ cart_count|default:0 }}
+        </span>
+      </button>
+
+      {% if request.user.is_authenticated %}
+        <div id="acctWrapper" class="relative">
+          <button
+            id="acctBtn"
+            type="button"
+            aria-haspopup="true"
+            aria-expanded="false"
+            class="inline-flex items-center gap-1.5 rounded-full bg-white text-brand-teal hover:bg-teal-50 px-4 py-2 text-sm font-bold transition shadow-sm"
+          >
+            <span>{{ request.user.display_name }}</span>
+            <span class="text-xs">&#9662;</span>
+          </button>
+          <div
+            id="acctMenu"
+            class="hidden absolute right-0 top-[calc(100%+8px)] w-60 bg-white text-slate-900 rounded-2xl border border-slate-200 shadow-xl p-2 z-40"
+          >
+            <div class="px-3 py-2 text-xs text-slate-500 border-b border-slate-100 mb-1 break-all">
+              {{ request.user.email }}
+            </div>
+            <a href="{% url 'accounts:dashboard' %}" class="block w-full text-left px-3 py-2 rounded-xl text-sm font-semibold hover:bg-teal-50 text-slate-800">
+              My dashboard
+            </a>
+            <a href="{% url 'library:my_library' %}" class="block w-full text-left px-3 py-2 rounded-xl text-sm font-semibold hover:bg-teal-50 text-slate-800">
+              My library
+            </a>
+            {% if request.user.is_staff %}
+              <a href="/admin/" class="block w-full text-left px-3 py-2 rounded-xl text-sm font-semibold hover:bg-teal-50 text-brand-teal">
+                Admin panel
+              </a>
+            {% endif %}
+            <form method="post" action="{% url 'accounts:logout' %}">
+              {% csrf_token %}
+              <button type="submit" class="w-full text-left px-3 py-2 rounded-xl text-sm font-semibold hover:bg-red-50 text-red-600">
+                Log out
+              </button>
+            </form>
+          </div>
+        </div>
+      {% else %}
+        <button
+          id="loginBtn"
+          type="button"
+          class="rounded-full bg-white text-brand-teal hover:bg-teal-50 px-4 py-2 text-sm font-bold transition shadow-sm"
+        >
+          Log in
+        </button>
+      {% endif %}
+    </div>
+  </div>
+</header>

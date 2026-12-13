@@ -1,0 +1,43 @@
+<aside class="lg:sticky lg:top-20 bg-white border border-slate-200 rounded-2xl p-3 shadow-sm">
+  <h2 class="hidden lg:block text-xs font-bold uppercase tracking-widest text-slate-400 px-3 py-2">
+    Courses
+  </h2>
+
+  <div class="flex lg:flex-col gap-1.5 overflow-x-auto lg:overflow-visible pb-1 lg:pb-0">
+    <a
+      href="{% url 'catalog:home' %}{% if search_query %}?q={{ search_query|urlencode }}{% endif %}"
+      data-course-filter="all"
+      aria-pressed="{% if course_slug == 'all' %}true{% else %}false{% endif %}"
+      class="flex items-center justify-between gap-3 whitespace-nowrap px-3.5 py-2.5 rounded-xl text-sm font-semibold transition {% if course_slug == 'all' %}bg-brand-teal text-white shadow-sm{% else %}text-slate-700 hover:bg-teal-50 hover:text-brand-teal{% endif %}"
+    >
+      <span>All lessons</span>
+      <span class="text-xs px-2 py-0.5 rounded-full font-bold {% if course_slug == 'all' %}bg-brand-lime text-slate-900{% else %}bg-slate-100 text-slate-500{% endif %}">
+        {{ total_lessons }}
+      </span>
+    </a>
+
+    {% for c in courses %}
+      <a
+        href="{% url 'catalog:home' %}?course={{ c.slug|urlencode }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}"
+        data-course-filter="{{ c.slug }}"
+        aria-pressed="{% if course_slug == c.slug %}true{% else %}false{% endif %}"
+        class="flex items-center justify-between gap-3 whitespace-nowrap px-3.5 py-2.5 rounded-xl text-sm font-semibold transition {% if course_slug == c.slug %}bg-brand-teal text-white shadow-sm{% else %}text-slate-700 hover:bg-teal-50 hover:text-brand-teal{% endif %}"
+      >
+        <span class="truncate">{{ c.name }}</span>
+        <span class="text-xs px-2 py-0.5 rounded-full font-bold shrink-0 {% if course_slug == c.slug %}bg-brand-lime text-slate-900{% else %}bg-slate-100 text-slate-500{% endif %}">
+          {{ c.published_lesson_count }}
+        </span>
+      </a>
+    {% endfor %}
+  </div>
+
+  {% if active_course and remaining_course_count > 0 %}
+    <button
+      type="button"
+      data-add-course="{{ active_course.slug }}"
+      class="hidden lg:block w-full mt-3 rounded-xl bg-brand-lime hover:brightness-95 text-slate-900 font-bold text-sm py-2.5 px-3 shadow-sm transition"
+    >
+      Add all {{ remaining_course_count }} lessons for ${{ remaining_course_total|floatformat:2 }}
+    </button>
+  {% endif %}
+</aside>

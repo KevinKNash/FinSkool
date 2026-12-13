@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Create Account — TheFinSkool{% endblock %}
+
+{% block content %}
+<div class="min-h-[80vh] flex items-center justify-center px-4 py-12">
+  <div class="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-sm p-8">
+    <div class="flex items-center justify-between mb-6">
+      <a href="/" class="inline-flex items-center" aria-label="TheFinSkool home">
+        <img src="{% static 'img/logo-teal.png' %}" alt="TheFinSkool" class="h-7 w-auto">
+      </a>
+      <span class="text-xs font-semibold px-3 py-1 rounded-full bg-brand-lime text-slate-900">$1 / Lesson</span>
+    </div>
+    <h1 class="font-head text-2xl font-bold text-slate-900">Join TheFinSkool</h1>
+    <p class="text-sm text-slate-500 mt-1">Create an account to save your lessons and track watch progress.</p>
+
+    {% if form.non_field_errors %}
+      <div class="mt-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3">
+        {{ form.non_field_errors.0 }}
+      </div>
+    {% endif %}
+
+    <form method="post" class="mt-6 space-y-4">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+      <div>
+        <label for="id_full_name" class="block text-sm font-semibold text-slate-700 mb-1">Full name</label>
+        <input id="id_full_name" name="full_name" type="text" value="{{ form.full_name.value|default:'' }}" required autocomplete="name" placeholder="Jane Trader"
+               class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-teal">
+        {% if form.full_name.errors %}<p class="text-xs text-red-600 mt-1">{{ form.full_name.errors.0 }}</p>{% endif %}
+      </div>
+      <div>
+        <label for="id_email" class="block text-sm font-semibold text-slate-700 mb-1">Email</label>
+        <input id="id_email" name="email" type="email" value="{{ form.email.value|default:'' }}" required autocomplete="email" placeholder="you@example.com"
+               class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-teal">
+        {% if form.email.errors %}<p class="text-xs text-red-600 mt-1">{{ form.email.errors.0 }}</p>{% endif %}
+      </div>
+      <div>
+        <label for="id_password" class="block text-sm font-semibold text-slate-700 mb-1">Password</label>
+        <input id="id_password" name="password" type="password" required autocomplete="new-password" placeholder="At least 8 characters"
+               class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-teal">
+        {% if form.password.errors %}<p class="text-xs text-red-600 mt-1">{{ form.password.errors.0 }}</p>{% endif %}
+      </div>
+      <button type="submit" class="w-full rounded-full bg-brand-teal hover:bg-brand-teal-deep text-white font-semibold py-3 transition">
+        Create account
+      </button>
+    </form>
+
+    <p class="text-sm text-slate-600 text-center mt-6">
+      Already have an account?
+      <a href="{% url 'accounts:login' %}{% if next %}?next={{ next|urlencode }}{% endif %}" class="font-semibold text-brand-teal hover:underline">Log in</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

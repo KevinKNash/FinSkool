@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TheFinSkool marketplace</title>
+<meta name="claude:search" content="Marketplace-style storefront for thefinskool.com, an online trading school selling 15 to 20 minute pre-recorded video lessons at one US dollar each. Search and filter a grid of lesson cards by course, add to cart, check out in a demo flow, and sign in from the top bar. Teal and white palette with a left course sidebar, similar to a stock-video or micro-course marketplace.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: marketplace. Top bar with search + login, hero strip, left course rail, grid of $1 lesson cards. */
+:root{--bg:#fff;--surface:#fff;--ink:#0f766e;--muted:rgba(15,118,110,.85);--line:rgba(15,118,110,.3);--brand:#0f766e;--brand-ink:#fff;--accent:#0f766e;--accent-ink:#fff;--soft:rgba(15,118,110,.09);color-scheme:light;
+--head:'Sora',system-ui,sans-serif;--body:'Source Sans 3',system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+h1,h2,h3{font-family:var(--head);margin:0;text-wrap:balance;letter-spacing:-.01em}
+button,input,select{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.bar{position:sticky;top:0;z-index:30;background:var(--brand);color:#fff}
+.bar .wrap{display:flex;align-items:center;gap:14px;height:64px}
+.logo{font-family:var(--head);font-weight:800;font-size:21px;color:inherit;text-decoration:none}
+.logo span{font-weight:600}
+.search{flex:1;max-width:520px;margin:0 auto;position:relative}
+.search input{width:100%;padding:10px 14px;border-radius:10px;border:0;background:rgba(255,255,255,.18);color:inherit}
+.search input::placeholder{color:inherit;opacity:.7}
+.search input:focus{background:var(--surface);color:var(--ink)}
+.tbtn{border:1.5px solid currentColor;background:transparent;color:inherit;border-radius:10px;padding:8px 14px;font-weight:600}
+.tbtn.fill{background:var(--surface);border-color:var(--surface);color:var(--brand)}
+.cartn{background:var(--surface);color:var(--brand);border-radius:999px;min-width:20px;height:20px;display:inline-grid;place-items:center;font-size:12px;padding:0 6px;margin-left:6px}
+.acct{position:relative}
+.menu{position:absolute;right:0;top:calc(100% + 8px);background:#fff;color:var(--ink);border:1.5px solid var(--brand);border-radius:12px;min-width:220px;padding:8px;display:none}
+.menu.on{display:block}
+.menu .who{padding:8px 10px;font-size:14px;color:var(--muted);border-bottom:1px solid var(--line);margin-bottom:6px;word-break:break-all}
+.menu button{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;padding:9px 10px;border-radius:8px}
+.menu button:hover{background:var(--soft)}
+.menu .soon{font-size:12px;color:var(--muted);margin-left:6px}
+@media(max-width:640px){.logo{font-size:17px}.search{display:none}.bar .wrap{justify-content:space-between}}
+</style>
+<header class="bar"><div class="wrap">
+  <a class="logo" href="#top">TheFin<span>Skool</span></a>
+  <div class="search"><input id="q" type="search" placeholder="Search lessons, e.g. stop loss, RSI, options" aria-label="Search lessons"></div>
+  <button class="tbtn" id="cartBtn" type="button">Cart<span class="cartn" id="cartN">0</span></button>
+  <button class="tbtn fill" id="loginBtn" type="button">Log in</button>
+  <div class="acct" id="acct" style="display:none">
+    <button class="tbtn" id="acctBtn" type="button" aria-haspopup="true" aria-expanded="false"><span id="acctName">Account</span> &#9662;</button>
+    <div class="menu" id="menu">
+      <div class="who" id="who"></div>
+      <button type="button" id="goDash">My dashboard<span class="soon">coming soon</span></button>
+      <button type="button" id="goLib">My library</button>
+      <button type="button" id="logout">Log out</button>
+    </div>
+  </div>
+</div></header>
+
+<style>
+.hero{background:var(--brand);color:#fff;padding:44px 0 32px;border-top:1px solid rgba(255,255,255,.35)}
+.hero .wrap{display:flex;gap:32px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.hero h1{font-size:clamp(30px,4.6vw,50px);line-height:1.1;max-width:18ch}
+.hero h1 em{font-style:normal;background:#fff;color:var(--brand);padding:0 .2em;border-radius:8px}
+.hero p{color:#fff;font-size:18px;max-width:46ch;margin:14px 0 0}
+.hv{display:grid;gap:14px;flex:1;min-width:min(100%,340px);max-width:480px}
+.chartcard{background:#fff;color:var(--brand);border-radius:14px;padding:10px 12px 8px}
+.chartcard svg{display:block;width:100%;height:auto}
+.chartcard small{display:flex;justify-content:space-between;font-size:12px;font-weight:600;padding:0 2px 6px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 20px;text-align:center}
+.stat b{display:block;font-family:var(--head);font-size:28px;color:var(--brand)}
+.stat span{font-size:13px;color:var(--muted)}
+.note{background:var(--surface);border-bottom:1px solid var(--line);font-size:14px;color:var(--muted);padding:10px 0}
+.note b{color:var(--ink)}
+@media(max-width:560px){.stats{grid-template-columns:repeat(3,1fr);width:100%}.stat{padding:10px 6px}}
+</style>
+<section class="hero" id="top"><div class="wrap">
+  <div><h1>Every trading lesson costs <em>$1</em></h1>
+  <p>15 to 20 minute pre-recorded videos on markets, charts and risk. Buy only what you need. No subscription.</p></div>
+  <div class="hv">
+    <div class="stats">
+      <div class="stat"><b id="sVids">0</b><span>lessons</span></div>
+      <div class="stat"><b id="sCourses">0</b><span>courses</span></div>
+      <div class="stat"><b>$1</b><span>per video</span></div>
+    </div>
+  </div>
+</div></section>
+<div class="note"><div class="wrap"><b>Education only.</b> Trading carries a high risk of loss. Nothing here is investment advice or a promise of profit.</div></div>
+
+<style>
+.shop{display:grid;grid-template-columns:250px 1fr;gap:28px;padding:28px 0 56px;align-items:start}
+.rail{position:sticky;top:84px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px}
+.rail h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:6px 10px}
+.rail button.c{display:flex;justify-content:space-between;width:100%;text-align:left;background:none;border:0;color:var(--ink);padding:10px;border-radius:8px;font-weight:600}
+.rail button.c small{color:var(--muted);font-weight:400}
+.rail button.c[aria-pressed="true"]{background:var(--brand);color:var(--brand-ink)}
+.rail button.c[aria-pressed="true"] small{color:inherit}
+.buycourse{margin:10px 6px 4px;width:calc(100% - 12px);background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:10px;font-weight:700;display:none}
+.top-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.top-row h2{font-size:24px}
+.top-row .count{color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.thumb{aspect-ratio:16/9;position:relative;display:grid;place-items:center;color:#fff;background:var(--brand)}
+.thumb svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.thumb .play{position:absolute;left:10px;bottom:8px;width:28px;height:28px;border-radius:50%;background:#fff;color:var(--brand);display:grid;place-items:center;font-size:11px}
+.thumb .no{position:absolute;left:10px;top:8px;font-family:var(--head);font-weight:800;font-size:13px;border:1px solid #fff;padding:2px 8px;border-radius:6px}
+.thumb .min{position:absolute;right:10px;bottom:8px;font-size:12px;border:1px solid #fff;padding:1px 7px;border-radius:6px;font-variant-numeric:tabular-nums}
+.card .in{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px;flex:1}
+.card .cn{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+.card h3{font-size:15px;line-height:1.3}
+.card .row{margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;align-items:center}
+.card .p{font-family:var(--head);font-weight:800;font-size:20px;color:var(--brand)}
+.add{border:1.5px solid var(--brand);background:var(--accent);color:var(--accent-ink);border-radius:8px;padding:7px 14px;font-weight:700;font-size:14px}
+.add.in-cart{background:var(--soft);color:var(--ink);border:1.5px solid var(--line)}
+.add.owned{background:#fff;color:var(--brand);border:1.5px solid var(--brand)}
+.none{grid-column:1/-1;background:var(--surface);border:1px dashed var(--line);border-radius:14px;padding:32px;text-align:center;color:var(--muted)}
+@media(max-width:860px){.shop{grid-template-columns:1fr}.rail{position:static;display:flex;gap:6px;overflow-x:auto;padding:8px}.rail h2{display:none}.rail button.c{white-space:nowrap;width:auto;gap:8px}.buycourse{display:none!important}}
+</style>
+<main class="wrap shop" id="courses">
+  <aside class="rail" aria-label="Courses">
+    <h2>Courses</h2>
+    <div id="rail"></div>
+    <button class="buycourse" id="buyCourse" type="button"></button>
+  </aside>
+  <section>
+    <div class="top-row"><h2 id="gridTitle">All lessons</h2><span class="count" id="gridCount"></span></div>
+    <div class="grid" id="grid"></div>
+    <p style="color:var(--muted);font-size:14px;margin-top:20px">Lesson titles are drafts built from your topic list. Edit titles, order and course groupings as you like.</p>
+  </section>
+</main>
+
+<style>
+.lib-sec{padding:0 0 56px}
+.lib-sec h2{font-size:26px;margin-bottom:14px}
+.lib-item{display:flex;gap:14px;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:10px}
+.lib-item small{color:var(--muted);display:block}
+.lt{width:72px;height:40px;border-radius:6px;overflow:hidden;background:var(--brand);flex:none;display:block}
+.lt svg{display:block;width:100%;height:100%}
+.empty{background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:26px;text-align:center;color:var(--muted)}
+footer{background:var(--brand);color:#fff;padding:28px 0 40px;font-size:14px;border-top:1px solid #fff}
+footer .wrap{display:grid;gap:8px}
+footer p{margin:0;max-width:90ch}
+</style>
+<section class="wrap lib-sec" id="library"><h2>My library</h2><div id="lib"></div></section>
+<footer><div class="wrap"><strong style="font-family:var(--head)">TheFinSkool · thefinskool.com</strong>
+<p>Risk warning: trading forex, CFDs, futures, options and other instruments involves substantial risk of loss and may not suit everyone. Past performance does not indicate future results. Content is educational and not financial advice. Prices in US dollars.</p></div></footer>
+
+<style>
+.scrim{position:fixed;inset:0;background:rgba(15,118,110,.6);z-index:40;display:none}
+.scrim.on{display:block}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);background:var(--surface);z-index:50;transform:translateX(100%);transition:transform .2s;display:flex;flex-direction:column;border-left:1px solid var(--line)}
+.drawer.on{transform:none}
+.drawer header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
+.drawer h2{font-size:20px}
+.x{background:none;border:0;color:var(--muted);font-size:26px;line-height:1}
+.drawer .body{flex:1;overflow:auto;padding:12px 20px}
+.ci{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.ci small{color:var(--muted);display:block}
+.ci button{background:none;border:0;color:var(--muted);text-decoration:underline;font-size:13px}
+.drawer footer{background:none;color:var(--ink);padding:16px 20px;border-top:1px solid var(--line);display:grid;gap:12px}
+.tot{display:flex;justify-content:space-between;font-weight:700;font-size:18px}
+.field{display:grid;gap:4px;font-size:14px;color:var(--muted)}
+.field input,.field select{padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:12px 18px;font-weight:700}
+.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.demo{font-size:13px;color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px}
+.modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;background:var(--surface);z-index:60;border-radius:16px;border:1px solid var(--line);display:none;padding:24px}
+.modal.on{display:block}
+.modal h2{font-size:24px;margin-bottom:4px}
+.modal form{display:grid;gap:12px;margin-top:14px}
+.tabs{display:flex;gap:6px;margin-top:12px;background:var(--soft);padding:4px;border-radius:10px}
+.tabs button{flex:1;border:0;background:none;color:var(--muted);padding:8px;border-radius:8px;font-weight:600}
+.tabs button[aria-pressed="true"]{background:var(--brand);color:#fff}
+.err{color:var(--brand);font-weight:700;font-size:14px;min-height:1.2em}
+.screen{aspect-ratio:16/9;background:var(--brand);color:#fff;display:grid;place-items:center;text-align:center;padding:20px;border-radius:10px;margin-top:12px;position:relative;overflow:hidden}
+.screen>div{position:relative}
+#pChart{position:absolute;inset:0;opacity:.45}
+#pChart svg{width:100%;height:100%;display:block}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;z-index:80;display:none}
+.toast.on{display:block}
+</style>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Cart" aria-hidden="true">
+  <header><h2>Your cart</h2><button class="x" id="closeCart" type="button" aria-label="Close cart">&times;</button></header>
+  <div class="body" id="cartBody"></div>
+  <footer id="cartFoot"></footer>
+</aside>
+
+<div class="modal" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="lmT">
+  <h2 id="lmT">Welcome back</h2>
+  <div class="tabs" role="group" aria-label="Login or sign up">
+    <button type="button" id="tabIn" aria-pressed="true">Log in</button>
+    <button type="button" id="tabUp" aria-pressed="false">Create account</button>
+  </div>
+  <form id="authForm" novalidate>
+    <label class="field" id="nameRow" style="display:none">Full name<input id="aName" type="text" autocomplete="name"></label>
+    <label class="field">Email<input id="aEmail" type="email" autocomplete="email" placeholder="you@example.com"></label>
+    <label class="field">Password<input id="aPass" type="password" autocomplete="current-password" placeholder="At least 8 characters"></label>
+    <div class="err" id="aErr" role="alert"></div>
+    <button class="btn" type="submit" id="aGo">Log in</button>
+    <button class="btn alt" type="button" id="aCancel">Cancel</button>
+    <div class="demo">Preview sign-in only. No server is connected, so nothing is verified and your password is never stored or sent. It saves your email in this browser so the account menu and dashboard link can be shown. Real accounts need a backend (for example Supabase, Firebase Auth or Auth0).</div>
+  </form>
+</div>
+
+<div class="modal" id="player" role="dialog" aria-modal="true" aria-label="Video player">
+  <h2 id="pTitle" style="font-size:20px"></h2>
+  <div class="screen"><div id="pChart"></div><div><div style="font-size:40px">&#9654;</div><p style="margin:6px 0 0;font-size:14px;opacity:.85">Placeholder screen. Attach the real video file or stream URL for this lesson to play it here.</p></div></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:12px"><span id="pMeta" style="color:var(--muted);font-size:14px"></span><button class="btn alt" id="closeP" type="button">Close</button></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+var PRICE=1;
+var COURSES=[
+ {id:'start',name:'Getting Started',level:'Beginner',v:['How to Start Trading in 2026','Basic Trading Terminology','How to Read Charts Like a Pro Trader','How to Grow a Small Account','How Much Leverage Is Right?','Trade Execution Mechanics','Trading Capitalisation','Choosing a Broker','Opening and Using a Demo Account','5 Trading Mistakes Everyone Makes']},
+ {id:'indicators',name:'Indicators and Strategies',level:'Intermediate',v:['Candlestick Basics','Moving Averages Explained','50 EMA and 20 EMA Strategy','How to Use the RSI Indicator','MACD in Practice','Supertrend for Continuation Trading','How to Use Fibonacci','FRVP Trading Strategy',"Yesterday's VWAP",'N Patterns with VWAP','1-Minute Scalping Using Bollinger Bands','The Power of Morning and Evening Star Patterns','1-Hour Support and Resistance','Session-Based Trading']},
+ {id:'smc',name:'Smart Money and Liquidity',level:'Advanced',v:['Smart Money Concepts (SMC)','Market Structure: BOS and CHoCH','What Is Liquidity?','Liquidity Sweeps and Stop Hunts','PDH/PDL Liquidity','What Is a Fair Value Gap (FVG)?','Inverted FVG After a False Breakout','The Perfect Order Block','Premium and Discount Zones','Order Flow and Delta Value','Forex Trap Trading Strategies','4 Trading Secrets Hidden from You']},
+ {id:'risk',name:'Risk and Money Management',level:'Beginner',v:['Why Risk Comes Before Profit','Risking a Fixed Percent per Trade','Stop-Loss Placement','Position Sizing Step by Step','Mathematics of Risk-Reward Ratio','Daily and Weekly Loss Limits','Dangers of Overleveraging','Handling Market Volatility','Drawdowns and Recovery Math','Diversification and Correlation','The Loss Recovery Plan','How to Recover from Trading Losses']},
+ {id:'psychology',name:'Trading Psychology',level:'All levels',v:['Fear, Greed and FOMO','The Psychology of Losses','Revenge Trading and How to Stop It','Handling a Losing Streak','Conquering Post-Win Overconfidence','Building Trading Discipline','Patience and Trade Selection','Behavioural Economics','Trading in the Zone','The Mental Game of Trading','Meditation for Traders','Pre-Market Routine','Avoiding Burnout and Resting Well','Market Wizards']},
+ {id:'planning',name:'Plan, Journal and Review',level:'All levels',v:['How to Create a Trading Plan','Building Your Trading Edge','How to Maintain a Trading Journal','Building a Trading Journal','Weekly Performance Review','Backtesting Your Strategy','From Paper Trading to Live Trading','Economic Calendar and News','Interest Rates and Currencies','Fundamentals: Understanding the Why']},
+ {id:'markets',name:'Markets and Instruments',level:'Beginner',v:['How the Forex Market Works','Majors, Minors and Exotics','Pips, Lots and Pip Value','Trading Sessions and Liquidity Hours','Reading a Forex Trade Ticket','Gold (XAUUSD) Trading Basics','Indices Trading Basics','Crypto Trading Basics','CFDs Explained','Futures Contracts Basics','What Is an Option?','Calls and Puts Explained']}
+];
+var DUR=[16,18,15,19,17,20,15,18,16,19,17,15,20,18,16];
+COURSES.forEach(function(c,ci){c.videos=c.v.map(function(t,i){return {id:c.id+'-'+(i+1),n:i+1,title:t,mins:DUR[(ci*3+i*2)%DUR.length],course:c.id,seed:ci*100+i+1,kind:kindFor(ci,i+1)}})});
+var ALL={},LIST=[];COURSES.forEach(function(c){c.videos.forEach(function(v){ALL[v.id]=v;LIST.push(v)})});
+function course(id){return COURSES.filter(function(c){return c.id===id})[0]}
+
+
+function mul(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function chart(seed,kind,fg,bg,W,H){
+  var R=mul(seed*7919+13),px=W*0.06,o='<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" aria-hidden="true">';
+  function X(i,n){return px+(W-2*px)*i/Math.max(1,n-1)}
+  function walk(n,tr,vol){var y=50,a=[];for(var i=0;i<n;i++){y+=(R()-.5)*vol+tr;a.push(y)}return a}
+  function sc(a,y0,y1,lo,hi){lo=lo===undefined?Math.min.apply(0,a):lo;hi=hi===undefined?Math.max.apply(0,a):hi;var d=(hi-lo)||1;return a.map(function(v){return y1-(v-lo)/d*(y1-y0)})}
+  function pl(ys){return ys.map(function(y,i){return X(i,ys.length).toFixed(1)+','+y.toFixed(1)}).join(' ')}
+  function line(ys,w,op,dash){return '<polyline points="'+pl(ys)+'" fill="none" stroke="'+fg+'" stroke-width="'+w+'" stroke-opacity="'+op+'" stroke-linejoin="round" stroke-linecap="round"'+(dash?' stroke-dasharray="'+dash+'"':'')+'/>'}
+  function area(ys,base,op){return '<polygon points="'+X(0,ys.length)+','+base+' '+pl(ys)+' '+X(ys.length-1,ys.length)+','+base+'" fill="'+fg+'" fill-opacity="'+op+'"/>'}
+  function hl(y,op,dash){return '<line x1="'+px+'" x2="'+(W-px)+'" y1="'+y+'" y2="'+y+'" stroke="'+fg+'" stroke-opacity="'+op+'" stroke-width="1" stroke-dasharray="'+(dash||'3 3')+'"/>'}
+  for(var k=1;k<4;k++)o+=hl((H*k/4).toFixed(1),.16,'');
+  var top=H*.14,bot=H*.86,sw=Math.max(1.2,W/110);
+  if(kind===0||kind===8){
+    var n=Math.round(W/10.5),c=walk(n+1,kind===8?1.2:-.2,16),cd=[],lo=1e9,hi=-1e9;
+    for(var i=0;i<n;i++){var op=c[i],cl=c[i+1],h=Math.max(op,cl)+R()*6,l=Math.min(op,cl)-R()*6;cd.push([op,cl,h,l]);lo=Math.min(lo,l);hi=Math.max(hi,h)}
+    function Y(v){return bot-(v-lo)/((hi-lo)||1)*(bot-top)}
+    var bw=(W-2*px)/n*.58;
+    cd.forEach(function(q,i){var x=X(i,n),up=q[1]>=q[0],y1=Y(Math.max(q[0],q[1])),y2=Y(Math.min(q[0],q[1]));
+      o+='<line x1="'+x+'" x2="'+x+'" y1="'+Y(q[2])+'" y2="'+Y(q[3])+'" stroke="'+fg+'" stroke-width="'+sw*.7+'"/>';
+      o+='<rect x="'+(x-bw/2)+'" y="'+y1+'" width="'+bw+'" height="'+Math.max(2,y2-y1)+'" fill="'+(up?fg:bg)+'" stroke="'+fg+'" stroke-width="'+sw*.7+'"/>'});
+    if(kind===8||W>200){var cl=cd.map(function(q){return Y(q[1])}),ma=cl.map(function(_,i){var a=0,m=0;for(var j=Math.max(0,i-4);j<=i;j++){a+=cl[j];m++}return a/m});o+=line(ma,sw*1.2,.9,'5 3')}
+  }else if(kind===1){var ys=sc(walk(30,.9,12),top,bot);o+=area(ys,H*.9,.22)+line(ys,sw*1.4,1)+'<circle cx="'+X(29,30)+'" cy="'+ys[29]+'" r="'+sw*1.6+'" fill="'+fg+'"/>'}
+  else if(kind===2){var n2=13,b=sc(walk(n2,.4,18),H*.3,H*.88,0),bw2=(W-2*px)/n2*.62;b.forEach(function(y,i){o+='<rect x="'+(X(i,n2)-bw2/2)+'" y="'+y+'" width="'+bw2+'" height="'+(H*.9-y)+'" fill="'+fg+'" fill-opacity="'+(i%3===0?1:.55)+'"/>'});o+=line(sc(walk(n2,.5,10),top,H*.5),sw*1.2,1)}
+  else if(kind===3){var p=walk(34,.5,14),ys3=sc(p,top,bot),m=p.map(function(_,i){var a=0,c2=0;for(var j=Math.max(0,i-6);j<=i;j++){a+=p[j];c2++}return a/c2}),ms=sc(m,top,bot,Math.min.apply(0,p),Math.max.apply(0,p));o+=line(ys3,sw*1.1,.75)+line(ms,sw*1.8,1,'6 3')}
+  else if(kind===4){var pp=walk(32,.4,14),ya=sc(pp,H*.1,H*.5),rs=sc(walk(32,0,26),H*.62,H*.9,0,100);o+=line(ya,sw*1.4,1)+hl(H*.67,.5)+hl(H*.85,.5)+line(rs,sw*1.2,1)+'<line x1="'+px+'" x2="'+(W-px)+'" y1="'+H*.55+'" y2="'+H*.55+'" stroke="'+fg+'" stroke-opacity=".4"/>'}
+  else if(kind===5){var pm=sc(walk(32,.5,14),H*.1,H*.5),hs=walk(32,0,22).map(function(v){return v-50}),bw5=(W-2*px)/32*.6,mid=H*.76;hs.forEach(function(v,i){var h=Math.max(-1,Math.min(1,v/30))*H*.15;o+='<rect x="'+(X(i,32)-bw5/2)+'" y="'+(h>=0?mid-h:mid)+'" width="'+bw5+'" height="'+Math.max(1.5,Math.abs(h))+'" fill="'+fg+'" fill-opacity="'+(h>=0?1:.45)+'"/>'});o+=line(pm,sw*1.4,1)+hl(mid,.45,'')}
+  else if(kind===6){var p6=walk(30,0,13),y6=sc(p6,H*.28,H*.72,Math.min.apply(0,p6)-6,Math.max.apply(0,p6)+6);o+=hl(H*.22,.9,'6 4')+hl(H*.78,.9,'6 4')+line(y6,sw*1.4,1);o+='<circle cx="'+X(12,30)+'" cy="'+H*.22+'" r="'+sw*1.6+'" fill="'+bg+'" stroke="'+fg+'" stroke-width="'+sw*.8+'"/>'}
+  else if(kind===7){var d=[],v=0,pk=0;for(var i7=0;i7<34;i7++){v+=(R()-.42)*9;pk=Math.max(pk,v);d.push(v-pk)}var y7=sc(d,H*.2,H*.9,Math.min.apply(0,d),0);o+=hl(H*.2,.5,'')+area(y7,H*.2,.28).replace('points="'+X(0,34)+','+H*.2,'points="'+X(0,34)+','+H*.2)+line(y7,sw*1.4,1)}
+  return o+'</svg>'}
+function kindFor(ci,n){return (ci*3+n)%9}
+
+var cart=[],owned=[],user=null,cf='all',query='';
+try{cart=JSON.parse(localStorage.getItem('tfs2_cart')||'[]');owned=JSON.parse(localStorage.getItem('tfs2_owned')||'[]');user=JSON.parse(localStorage.getItem('tfs2_user')||'null')}catch(e){}
+cart=cart.filter(function(id){return ALL[id]&&owned.indexOf(id)<0});
+function save(){try{localStorage.setItem('tfs2_cart',JSON.stringify(cart));localStorage.setItem('tfs2_owned',JSON.stringify(owned));localStorage.setItem('tfs2_user',JSON.stringify(user))}catch(e){}}
+var $=function(id){return document.getElementById(id)};
+function money(n){return '$'+n.toFixed(2)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.remove('on')},2200)}
+
+$('sVids').textContent=LIST.length;$('sCourses').textContent=COURSES.length;
+
+function renderRail(){
+  var h='<button class="c" type="button" data-cf="all" aria-pressed="'+(cf==='all')+'">All lessons <small>'+LIST.length+'</small></button>';
+  COURSES.forEach(function(c){h+='<button class="c" type="button" data-cf="'+c.id+'" aria-pressed="'+(cf===c.id)+'">'+esc(c.name)+' <small>'+c.videos.length+'</small></button>'});
+  $('rail').innerHTML=h;
+  var b=$('buyCourse');
+  if(cf==='all'){b.style.display='none'}
+  else{var c=course(cf),left=c.videos.filter(function(v){return owned.indexOf(v.id)<0});
+    b.style.display=left.length?'block':'none';b.textContent='Add all '+left.length+' lessons for '+money(left.length*PRICE)}
+}
+function renderGrid(){
+  var q=query.toLowerCase();
+  var items=LIST.filter(function(v){return (cf==='all'||v.course===cf)&&(!q||v.title.toLowerCase().indexOf(q)>=0||course(v.course).name.toLowerCase().indexOf(q)>=0)});
+  $('gridTitle').textContent=cf==='all'?'All lessons':course(cf).name;
+  $('gridCount').textContent=items.length+' lesson'+(items.length===1?'':'s');
+  if(!items.length){$('grid').innerHTML='<div class="none">No lessons match. Try a different word or clear the search.</div>';return}
+  $('grid').innerHTML=items.map(function(v){
+    var c=course(v.course),st=owned.indexOf(v.id)>=0?'owned':cart.indexOf(v.id)>=0?'in-cart':'';
+    var lab=st==='owned'?'Watch':st==='in-cart'?'In cart':'Add';
+    
+    return '<article class="card"><div class="thumb">'+chart(v.seed,v.kind,'#fff','#0f766e',160,90)+'<span class="no">#'+v.n+'</span><span class="play">&#9654;</span><span class="min">'+v.mins+' min</span></div>'+
+     '<div class="in"><span class="cn">'+esc(c.name)+'</span><h3>'+esc(v.title)+'</h3><div class="row"><span class="p">$1</span><button class="add '+st+'" type="button" data-v="'+v.id+'">'+lab+'</button></div></div></article>';
+  }).join('');
+}
+function renderLib(){
+  if(!owned.length){$('lib').innerHTML='<div class="empty">Nothing here yet. Buy a lesson for $1 and it will show up here.</div>';return}
+  $('lib').innerHTML=owned.map(function(id){var v=ALL[id];
+    return '<div class="lib-item"><div style="display:flex;gap:12px;align-items:center"><span class="lt">'+chart(v.seed,v.kind,'#fff','#0f766e',160,90)+'</span><div>'+esc(v.title)+'<small>'+esc(course(v.course).name)+' · '+v.mins+' min</small></div></div><button class="btn" type="button" data-play="'+id+'">Watch</button></div>'}).join('');
+}
+function renderCart(){
+  $('cartN').textContent=cart.length;
+  var b=$('cartBody'),f=$('cartFoot');
+  if(!cart.length){b.innerHTML='<div class="empty" style="margin-top:12px">Your cart is empty.</div>';f.innerHTML='';return}
+  b.innerHTML=cart.map(function(id){var v=ALL[id];return '<div class="ci"><div>'+esc(v.title)+'<small>'+v.mins+' min</small></div><div style="text-align:right">'+money(PRICE)+'<br><button type="button" data-rm="'+id+'">Remove</button></div></div>'}).join('');
+  f.innerHTML='<div class="tot"><span>Total (USD)</span><span>'+money(cart.length*PRICE)+'</span></div>'+
+   '<label class="field">Email for receipt<input id="em" type="email" placeholder="you@example.com" autocomplete="email" value="'+(user?esc(user.email):'')+'"></label>'+
+   '<button class="btn" id="pay" type="button">Complete demo order</button>'+
+   '<div class="demo">Demo checkout. No card is charged because no payment provider is connected yet.</div>';
+}
+function renderUser(){
+  $('loginBtn').style.display=user?'none':'';
+  $('acct').style.display=user?'':'none';
+  if(user){$('acctName').textContent=user.name||user.email.split('@')[0];$('who').textContent=user.email}
+}
+function refresh(){renderRail();renderGrid();renderLib();renderCart();renderUser();save()}
+function openCart(o){$('drawer').classList.toggle('on',o);$('scrim').classList.toggle('on',o);$('drawer').setAttribute('aria-hidden',!o)}
+function openModal(id){$(id).classList.add('on');$('scrim').classList.add('on')}
+function closeAll(){openCart(false);['loginModal','player'].forEach(function(i){$(i).classList.remove('on')});$('scrim').classList.remove('on');$('menu').classList.remove('on')}
+function play(id){var v=ALL[id];$('pTitle').textContent=v.title;$('pChart').innerHTML=chart(v.seed,v.kind,'#fff','#0f766e',320,180);$('pMeta').textContent=course(v.course).name+' · '+v.mins+' min';openModal('player')}
+var mode='in';
+function setMode(m){mode=m;$('tabIn').setAttribute('aria-pressed',m==='in');$('tabUp').setAttribute('aria-pressed',m==='up');
+  $('nameRow').style.display=m==='up'?'':'none';$('aGo').textContent=m==='in'?'Log in':'Create account';$('lmT').textContent=m==='in'?'Welcome back':'Join TheFinSkool';
+  $('aPass').autocomplete=m==='in'?'current-password':'new-password';$('aErr').textContent=''}
+
+document.addEventListener('click',function(e){
+  var t=e.target.closest('button');
+  if(!t){if(!e.target.closest('.acct'))$('menu').classList.remove('on');return}
+  if(t.dataset.cf){cf=t.dataset.cf;renderRail();renderGrid()}
+  else if(t.dataset.v){var id=t.dataset.v;
+    if(owned.indexOf(id)>=0)play(id);
+    else{var i=cart.indexOf(id);if(i>=0)cart.splice(i,1);else{cart.push(id);toast('Added to cart')}refresh()}}
+  else if(t.dataset.rm){cart.splice(cart.indexOf(t.dataset.rm),1);refresh()}
+  else if(t.dataset.play)play(t.dataset.play)
+  else if(t.id==='pay'){
+    var em=$('em').value.trim();
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){toast('Enter a valid email for your receipt');$('em').focus();return}
+    var n=cart.length;owned=owned.concat(cart);cart=[];refresh();closeAll();toast('Order complete: '+n+' lesson'+(n>1?'s':'')+' added to your library');location.hash='library'}
+});
+$('buyCourse').onclick=function(){course(cf).videos.forEach(function(v){if(owned.indexOf(v.id)<0&&cart.indexOf(v.id)<0)cart.push(v.id)});refresh();openCart(true)};
+$('cartBtn').onclick=function(){openCart(true)};
+$('closeCart').onclick=closeAll;$('scrim').onclick=closeAll;$('closeP').onclick=closeAll;$('aCancel').onclick=closeAll;
+$('loginBtn').onclick=function(){setMode('in');openModal('loginModal');$('aEmail').focus()};
+$('tabIn').onclick=function(){setMode('in')};$('tabUp').onclick=function(){setMode('up')};
+$('acctBtn').onclick=function(){var o=!$('menu').classList.contains('on');$('menu').classList.toggle('on',o);$('acctBtn').setAttribute('aria-expanded',o)};
+$('goDash').onclick=function(){$('menu').classList.remove('on');toast('Your personal dashboard is coming soon')};
+$('goLib').onclick=function(){$('menu').classList.remove('on');location.hash='library'};
+$('logout').onclick=function(){user=null;$('menu').classList.remove('on');refresh();toast('Logged out')};
+$('authForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  var em=$('aEmail').value.trim(),pw=$('aPass').value,nm=$('aName').value.trim();
+  if(mode==='up'&&!nm){$('aErr').textContent='Enter your full name.';return}
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){$('aErr').textContent='Enter a valid email address.';return}
+  if(pw.length<8){$('aErr').textContent='Use a password of at least 8 characters.';return}
+  user={email:em,name:nm||em.split('@')[0]};$('aPass').value='';
+  closeAll();refresh();toast(mode==='in'?'Logged in (preview)':'Account created (preview)')
+});
+$('q').addEventListener('input',function(e){query=e.target.value.trim();renderGrid();if(query)location.hash='courses'});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeAll()});
+setMode('in');refresh();
+</script>
+</body>
+</html>

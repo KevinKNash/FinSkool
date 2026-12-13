@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}My Library — TheFinSkool{% endblock %}
+
+{% block content %}
+<section class="bg-gradient-to-r from-brand-teal to-brand-teal-mid text-white py-9">
+  <div class="max-w-6xl mx-auto px-5 flex flex-wrap items-center justify-between gap-6">
+    <div>
+      <span class="inline-block text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-brand-lime text-slate-900 mb-3">
+        My Library
+      </span>
+      <h1 class="font-head text-3xl font-extrabold">Your unlocked trading lessons</h1>
+      <p class="text-sm text-teal-100 mt-1">
+        {{ completed_total }} of {{ total_owned }} lesson{{ total_owned|pluralize }} completed
+      </p>
+    </div>
+
+    <div class="flex flex-wrap gap-3">
+      <a href="{% url 'accounts:dashboard' %}" class="rounded-full bg-white/15 hover:bg-white/25 border border-white/30 text-white font-semibold text-sm px-5 py-2.5 transition">
+        Student Dashboard
+      </a>
+      <a href="{% url 'catalog:home' %}" class="rounded-full bg-brand-lime hover:brightness-95 text-slate-900 font-bold text-sm px-5 py-2.5 transition">
+        Browse Catalog
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="max-w-6xl mx-auto px-5 py-8">
+  <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+    <div class="flex flex-wrap gap-2">
+      <a href="?status=all&course={{ course_filter|urlencode }}"
+         class="px-4 py-1.5 rounded-full text-sm font-semibold transition {% if status_filter == 'all' %}bg-brand-teal text-white{% else %}bg-white border border-slate-200 text-slate-700 hover:bg-slate-50{% endif %}">
+        All ({{ total_owned }})
+      </a>
+      <a href="?status=in_progress&course={{ course_filter|urlencode }}"
+         class="px-4 py-1.5 rounded-full text-sm font-semibold transition {% if status_filter == 'in_progress' %}bg-brand-teal text-white{% else %}bg-white border border-slate-200 text-slate-700 hover:bg-slate-50{% endif %}">
+        In progress
+      </a>
+      <a href="?status=completed&course={{ course_filter|urlencode }}"
+         class="px-4 py-1.5 rounded-full text-sm font-semibold transition {% if status_filter == 'completed' %}bg-brand-teal text-white{% else %}bg-white border border-slate-200 text-slate-700 hover:bg-slate-50{% endif %}">
+        Completed ({{ completed_total }})
+      </a>
+    </div>
+
+    {% if owned_courses %}
+      <form method="get" class="flex items-center gap-2">
+        <input type="hidden" name="status" value="{{ status_filter }}">
+        <select name="course" onchange="this.form.submit()" class="rounded-full bg-white border border-slate-300 px-4 py-1.5 text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-teal">
+          <option value="all" {% if course_filter == 'all' %}selected{% endif %}>All courses</option>
+          {% for c in owned_courses %}
+            <option value="{{ c.slug }}" {% if course_filter == c.slug %}selected{% endif %}>{{ c.name }}</option>
+          {% endfor %}
+        </select>
+      </form>
+    {% endif %}
+  </div>
+
+  {% if library_items %}
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      {% for item in library_items %}
+        <article class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
+          <div class="aspect-video relative bg-brand-teal text-white overflow-hidden">
+            {% if item.lesson.thumbnail %}
+              <img src="{{ item.lesson.thumbnail.url }}" alt="{{ item.lesson.title }}" class="w-full h-full object-cover">
+            {% else %}
+              <div
+                class="absolute inset-0"
+                data-chart-seed="{{ item.lesson.chart_seed }}"
+                data-chart-kind="{{ item.lesson.chart_kind }}"
+                data-chart-w="160"
+                data-chart-h="90"
+              ></div>
+            {% endif %}
+            <span class="absolute left-3 top-2.5 font-head font-extrabold text-xs bg-brand-lime text-slate-900 px-2.5 py-0.5 rounded-lg">
+              #{{ item.lesson.lesson_number }}
+            </span>
+            {% if item.completed %}
+              <span class="absolute right-3 top-2.5 text-xs font-bold bg-emerald-500 text-white px-2.5 py-0.5 rounded-full">
+                Completed
+              </span>
+            {% endif %}
+            <span class="absolute right-3 bottom-2.5 text-xs font-semibold bg-slate-900/65 text-white px-2.5 py-0.5 rounded-lg">
+              {{ item.lesson.duration_minutes }} min
+            </span>
+          </div>
+
+          <div class="p-4 flex flex-col flex-1 gap-1.5">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-brand-teal">
+              {{ item.lesson.course.name }}
+            </span>
+            <h2 class="font-head text-[15px] font-bold text-slate-900 leading-snug">
+              {{ item.lesson.title }}
+            </h2>
+
+            <div class="mt-auto pt-3 flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-slate-500">
+                {% if item.completed %}
+                  Watched &middot; Done
+                {% elif item.watched_seconds > 0 %}
+                  Resumes at {{ item.watched_seconds }}s
+                {% else %}
+                  Not started
+                {% endif %}
+              </span>
+              <button
+                type="button"
+                data-watch-lesson="{{ item.lesson.id }}"
+                class="rounded-full bg-brand-teal hover:bg-brand-teal-deep text-white font-bold text-sm px-4 py-1.5 transition"
+              >
+                Watch
+              </button>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="bg-white border border-dashed border-slate-300 rounded-2xl p-10 text-center text-slate-500">
+      <p class="font-semibold text-slate-700">No lessons found here yet.</p>
+      <p class="text-sm mt-1">Browse the catalog and pick any $1 trading lesson to start learning.</p>
+      <a href="{% url 'catalog:home' %}" class="inline-block mt-4 rounded-full bg-brand-teal text-white font-bold text-sm px-5 py-2.5">
+        Explore lessons
+      </a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,91 @@
+<div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+  <div class="flex items-center gap-3">
+    <h2 class="font-head text-2xl font-extrabold text-slate-900">
+      {% if active_course %}{{ active_course.name }}{% else %}All lessons{% endif %}
+    </h2>
+    {% if active_course %}
+      <span class="text-xs font-bold px-3 py-1 rounded-full bg-brand-lime text-slate-900">
+        {{ active_course.level }}
+      </span>
+    {% endif %}
+  </div>
+  <span class="text-sm font-semibold text-slate-500">
+    {{ lessons|length }} lesson{{ lessons|length|pluralize }}
+  </span>
+</div>
+
+{% if lessons %}
+  <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+    {% for lesson in lessons %}
+      <article class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
+        <div class="aspect-video relative bg-brand-teal text-white overflow-hidden">
+          {% if lesson.thumbnail %}
+            <img src="{{ lesson.thumbnail.url }}" alt="{{ lesson.title }}" class="w-full h-full object-cover">
+          {% else %}
+            <div
+              class="absolute inset-0"
+              data-chart-seed="{{ lesson.chart_seed }}"
+              data-chart-kind="{{ lesson.chart_kind }}"
+              data-chart-w="160"
+              data-chart-h="90"
+            ></div>
+          {% endif %}
+          <span class="absolute left-3 top-2.5 font-head font-extrabold text-xs bg-brand-lime text-slate-900 px-2.5 py-0.5 rounded-lg shadow-sm">
+            #{{ lesson.lesson_number }}
+          </span>
+          <span class="absolute left-3 bottom-2.5 w-8 h-8 rounded-full bg-white text-brand-teal grid place-items-center text-xs shadow">
+            &#9654;
+          </span>
+          <span class="absolute right-3 bottom-2.5 text-xs font-semibold bg-slate-900/65 text-white px-2.5 py-0.5 rounded-lg tabular-nums">
+            {{ lesson.duration_minutes }} min
+          </span>
+        </div>
+
+        <div class="p-4 flex flex-col flex-1 gap-1.5">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-brand-teal">
+            {{ lesson.course.name }}
+          </span>
+          <h3 class="font-head text-[15px] font-bold text-slate-900 leading-snug">
+            {{ lesson.title }}
+          </h3>
+
+          <div class="mt-auto pt-3 flex items-center justify-between gap-2">
+            <span class="font-head font-extrabold text-xl text-slate-900">
+              {{ lesson.display_price }}
+            </span>
+
+            {% if lesson.id in owned_ids %}
+              <button
+                type="button"
+                data-watch-lesson="{{ lesson.id }}"
+                class="rounded-full bg-brand-lime hover:brightness-95 text-slate-900 font-bold text-sm px-4 py-1.5 transition"
+              >
+                Watch
+              </button>
+            {% elif lesson.id in cart_ids %}
+              <button
+                type="button"
+                data-toggle-cart="{{ lesson.id }}"
+                class="rounded-full bg-teal-50 border border-brand-teal/30 text-brand-teal font-bold text-sm px-4 py-1.5 transition"
+              >
+                In cart
+              </button>
+            {% else %}
+              <button
+                type="button"
+                data-toggle-cart="{{ lesson.id }}"
+                class="rounded-full bg-brand-teal hover:bg-brand-teal-deep text-white font-bold text-sm px-4 py-1.5 transition shadow-sm"
+              >
+                Add
+              </button>
+            {% endif %}
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="bg-white border border-dashed border-slate-300 rounded-2xl p-10 text-center text-slate-500">
+    No lessons match your filter. Try a different keyword or select another course.
+  </div>
+{% endif %}
